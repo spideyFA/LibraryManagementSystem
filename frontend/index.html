@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LibraryOS — OOP Library Management</title>
+  <link rel="stylesheet" href="static/css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Header ── -->
+  <header class="app-header">
+    <div class="logo">
+      <div class="logo-icon">📚</div>
+      <span>LibraryOS</span>
+    </div>
+    <div class="header-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusLabel">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" data-section="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">◈</span> Dashboard
+    </div>
+
+    <div class="nav-section-label">Catalogue</div>
+    <div class="nav-item" data-section="books" onclick="navigate('books')">
+      <span class="nav-icon">📖</span> Books
+    </div>
+
+    <div class="nav-section-label">People</div>
+    <div class="nav-item" data-section="members" onclick="navigate('members')">
+      <span class="nav-icon">👤</span> Members
+    </div>
+
+    <div class="nav-section-label">Transactions</div>
+    <div class="nav-item" data-section="loans" onclick="navigate('loans')">
+      <span class="nav-icon">🔁</span> Loans
+    </div>
+
+    <div class="nav-section-label" style="margin-top:auto">OOP Reference</div>
+    <div style="padding:0 1.5rem 1rem;">
+      <div style="background:var(--amber-glow);border:1px solid rgba(232,168,50,0.2);border-radius:8px;padding:1rem;font-size:0.75rem;color:var(--text-dim);line-height:1.7;">
+        <div style="color:var(--amber);font-weight:600;margin-bottom:0.5rem;font-size:0.7rem;letter-spacing:0.08em;">OOP CONCEPTS USED</div>
+        <div>🔒 Encapsulation</div>
+        <div>🧬 Inheritance</div>
+        <div>🔀 Polymorphism</div>
+        <div>🎭 Abstraction</div>
+        <div>🧩 Multiple Inheritance</div>
+        <div>🏗 Class/Static Methods</div>
+        <div>✨ Magic Methods</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Main ── -->
+  <main class="main-content">
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- DASHBOARD                                       -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="page-section active" id="section-dashboard">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Dashboard</h1>
+          <p class="section-subtitle">Library at a glance</p>
+        </div>
+      </div>
+
+      <div class="oop-panel">
+        <div class="oop-panel-title">📐 OOP Architecture Highlights</div>
+        <div class="oop-concepts">
+          <span class="oop-tag">AbstractLibraryItem (ABC)</span>
+          <span class="oop-tag">Book extends LibraryItem</span>
+          <span class="oop-tag">Magazine extends LibraryItem</span>
+          <span class="oop-tag">PremiumMember(Member, DigitalAccessMixin)</span>
+          <span class="oop-tag">calculate_fine() polymorphism</span>
+          <span class="oop-tag">@property encapsulation</span>
+          <span class="oop-tag">@classmethod from_dict()</span>
+          <span class="oop-tag">@staticmethod validate_email()</span>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-label">Total Books</div>
+          <div class="stat-value" id="stat-books">—</div>
+          <div class="stat-sub">In catalogue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Members</div>
+          <div class="stat-value" id="stat-members">—</div>
+          <div class="stat-sub">Registered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Loans</div>
+          <div class="stat-value" id="stat-active">—</div>
+          <div class="stat-sub">Currently out</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Overdue</div>
+          <div class="stat-value" id="stat-overdue" style="color:var(--red)">—</div>
+          <div class="stat-sub">Past due date</div>
+        </div>
+      </div>
+
+      <h2 style="font-family:var(--font-display);color:var(--cream);margin-bottom:1rem;">Recent Loans</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Book</th><th>Member</th><th>Borrowed</th><th>Due</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recent-loans">
+            <tr class="loading-row"><td colspan="5"><span class="spinner"></span> Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- BOOKS                                           -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="page-section" id="section-books">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Books</h1>
+          <p class="section-subtitle">Catalogue management · <code style="font-family:var(--font-mono);color:var(--amber);font-size:0.8rem">Book extends LibraryItem</code></p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddBook()">+ Add Book</button>
+      </div>
+
+      <div class="search-bar">
+        <input class="search-input" type="text" id="book-search" placeholder="Search by title, author, genre, ISBN…" oninput="debounce(() => loadBooks(this.value), 400)()" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Title / ISBN</th><th>Author</th><th>Genre</th><th>Year</th><th>Copies</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="books-tbody">
+            <tr class="loading-row"><td colspan="7"><span class="spinner"></span> Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- MEMBERS                                         -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="page-section" id="section-members">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Members</h1>
+          <p class="section-subtitle">
+            Member / PremiumMember ·
+            <code style="font-family:var(--font-mono);color:var(--amber);font-size:0.8rem">PremiumMember(Member, DigitalAccessMixin)</code>
+          </p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddMember()">+ Register</button>
+      </div>
+
+      <div class="search-bar">
+        <input class="search-input" type="text" id="member-search" placeholder="Search by name or email…" oninput="debounce(() => loadMembers(this.value), 400)()" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Type</th><th>Borrow Limit</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="members-tbody">
+            <tr class="loading-row"><td colspan="6"><span class="spinner"></span> Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- LOANS                                           -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="page-section" id="section-loans">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Loans</h1>
+          <p class="section-subtitle">
+            Borrow & Return ·
+            <code style="font-family:var(--font-mono);color:var(--amber);font-size:0.8rem">calculate_fine() polymorphism</code>
+          </p>
+        </div>
+        <button class="btn btn-primary" onclick="openBorrowModal()">+ Borrow Book</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Book</th><th>Member</th><th>Borrowed</th><th>Due Date</th><th>Fine</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="loans-tbody">
+            <tr class="loading-row"><td colspan="7"><span class="spinner"></span> Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- BOOK MODAL                                          -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="bookModal" onclick="if(event.target===this) closeModal('bookModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="bookModalTitle">Add New Book</h2>
+      <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+    </div>
+
+    <div style="background:var(--amber-glow);border:1px solid rgba(232,168,50,0.2);border-radius:6px;padding:0.75rem 1rem;margin-bottom:1.25rem;font-size:0.78rem;color:var(--amber);">
+      🧬 OOP: <strong>Book</strong> class extends <strong>LibraryItem</strong> which extends <strong>AbstractLibraryItem (ABC)</strong>
+    </div>
+
+    <form id="bookForm" onsubmit="event.preventDefault(); saveBook();">
+      <div class="form-group">
+        <label class="form-label">Title *</label>
+        <input class="form-input" id="book-title" type="text" required placeholder="e.g. Clean Code" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Author *</label>
+          <input class="form-input" id="book-author" type="text" required placeholder="e.g. Robert C. Martin" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Year *</label>
+          <input class="form-input" id="book-year" type="number" required min="1000" max="2100" placeholder="2024" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">ISBN *</label>
+          <input class="form-input" id="book-isbn" type="text" required placeholder="978-0000000000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Genre</label>
+          <input class="form-input" id="book-genre" type="text" placeholder="Programming" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Total Copies</label>
+        <input class="form-input" id="book-copies" type="number" min="1" max="100" value="1" />
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('bookModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Book</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MEMBER MODAL                                        -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="memberModal" onclick="if(event.target===this) closeModal('memberModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="memberModalTitle">Register Member</h2>
+      <button class="modal-close" onclick="closeModal('memberModal')">✕</button>
+    </div>
+
+    <div style="background:var(--amber-glow);border:1px solid rgba(232,168,50,0.2);border-radius:6px;padding:0.75rem 1rem;margin-bottom:1.25rem;font-size:0.78rem;color:var(--amber);">
+      🧩 OOP: <strong>Premium</strong> → <code>PremiumMember(Member, DigitalAccessMixin)</code> — Multiple Inheritance.<br/>
+      Overrides <code>get_borrow_limit()</code> and <code>get_loan_duration()</code> — Polymorphism.
+    </div>
+
+    <form id="memberForm" onsubmit="event.preventDefault(); saveMember();">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="member-name" type="text" required placeholder="e.g. Alice Johnson" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input class="form-input" id="member-email" type="email" required placeholder="alice@example.com" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" id="member-phone" type="text" placeholder="+880-1700-000000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Membership Type</label>
+          <select class="form-select" id="member-type">
+            <option value="regular">Regular (3 books, 14 days)</option>
+            <option value="premium">⭐ Premium (10 books, 30 days)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('memberModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Member</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- LOAN (BORROW) MODAL                                 -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="loanModal" onclick="if(event.target===this) closeModal('loanModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Borrow a Book</h2>
+      <button class="modal-close" onclick="closeModal('loanModal')">✕</button>
+    </div>
+
+    <div style="background:var(--amber-glow);border:1px solid rgba(232,168,50,0.2);border-radius:6px;padding:0.75rem 1rem;margin-bottom:1.25rem;font-size:0.78rem;color:var(--amber);">
+      🔀 Polymorphism in action: overdue fine rate depends on item type.<br/>
+      <strong>Book</strong> → $0.50/day (max $20) · <strong>Magazine</strong> → $0.20/day (max $5)
+    </div>
+
+    <form id="loanForm" onsubmit="event.preventDefault(); saveLoan();">
+      <div class="form-group">
+        <label class="form-label">Select Book *</label>
+        <select class="form-select" id="loan-book" required>
+          <option value="">Loading available books…</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Select Member *</label>
+        <select class="form-select" id="loan-member" required>
+          <option value="">Loading members…</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('loanModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Confirm Borrow</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // Debounce utility
+  function debounce(fn, delay) {
+    let timer;
+    return function(...args) {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+  }
+</script>
+<script src="static/js/app.js"></script>
+</body>
+</html>
